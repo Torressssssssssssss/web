@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CyberAudit · Dashboard</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-left">
+      <svg width="22" height="22" viewBox="0 0 24 24" class="brand-icon" aria-hidden="true">
+        <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 11.99 4.16-1.25 8-6.44 8-11.99V5l-8-3zM6 6.72l6-2.25 6 2.25v4.28c0 4.25-2.86 8.28-6 9.47-3.14-1.19-6-5.22-6-9.47V6.72z"/>
+      </svg>
+      <span class="brand-text">CyberAudit</span>
+    </div>
+    <div class="appbar-right">
+      <span class="user-chip">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path d="M12 12c2.8 0 5-2.3 5-5s-2.2-5-5-5-5 2.3-5 5 2.2 5 5 5zm0 2c-3.4 0-10 1.7-10 5v2h20v-2c0-3.3-6.6-5-10-5z"></path>
+        </svg>
+        <%= user %>
+      </span>
+      <a class="btn-ghost" href="/logout">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path d="M16 17l5-5-5-5v3H9v4h7v3zM3 21h10v-2H5V5h8V3H3v18z"></path>
+        </svg>
+        Salir
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card filter-card">
+      <form method="get" action="/dashboard" class="filters">
+        <div class="row">
+          <div class="field">
+            <label>Tabla</label>
+            <select name="tabla" onchange="this.form.submit()">
+              <% tablas.forEach(t => { %>
+                <option value="<%= t.value %>" <%= t.value === tablaSeleccionada ? 'selected' : '' %>>
+                  <%= t.label %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="field grow">
+            <label>Palabra clave</label>
+            <input type="text" name="q" value="<%= filters.q || '' %>" />
+          </div>
+
+          <div class="field end btn-group">
+            <label>&nbsp;</label>
+
+            <!-- BOTÓN BUSCAR -->
+            <button class="btn-primary" type="submit">
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.8l-.3-.3A6.4 6.4 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16a6.4 6.4 0 0 0 4.2-1.6l.3.3v.8L20 21.5 21.5 20 15.5 14zm-6 0C7 14 5 12 5 9.5S7 5 9.5 5 14 7 14 9.5 12 14 9.5 14z"/>
+              </svg>
+              Buscar
+            </button>
+
+            <!-- BOTÓN LIMPIAR -->
+            <a href="/dashboard?tabla=<%= tablaSeleccionada %>" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <path d="M16 3l5 5-1.4 1.4L16 5.8l-3.6 3.6 1.4 1.4-9 9H3v-1.8l9-9 1.4 1.4L16 3z"/>
+              </svg>
+              Limpiar
+            </a>
+          </div>
+        </div>
+
+        <% if (key === 'controles') { %>
+          <div class="row">
+            <div class="field">
+              <label>Núm. Control</label>
+              <select name="fc_num_control">
+                <option value="">(Todos)</option>
+                <% combos.numero_control.forEach(v => { %>
+                  <option value="<%= v %>" <%= String(v)===String(filters.fc_num_control||'')?'selected':'' %>>
+                    <%= v %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field grow">
+              <label>Título de Control</label>
+              <select name="fc_titulo_control">
+                <option value="">(Todos)</option>
+                <% combos.titulo_control.forEach(v => { %>
+                  <option value="<%= v %>" <%= (v===(filters.fc_titulo_control||''))?'selected':'' %>>
+                    <%= v %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="row wrap">
+            <div class="field grow">
+              <label>Control</label>
+              <select name="fs_id_control">
+                <option value="">(Todos)</option>
+                <% combos.controles.forEach(o => { %>
+                  <option value="<%= o.id_control %>" <%= String(o.id_control)===String(filters.fs_id_control||'')?'selected':'' %>>
+                    <%= o.label %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Núm. Salvaguarda</label>
+              <select name="fs_num_salvaguarda">
+                <option value="">(Todos)</option>
+                <% combos.numero_salvaguarda.forEach(v => { %>
+                  <option value="<%= v %>" <%= String(v)===String(filters.fs_num_salvaguarda||'')?'selected':'' %>>
+                    <%= v %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Clase de Activo</label>
+              <select name="fs_clase_activo">
+                <option value="">(Todas)</option>
+                <% combos.clase_activo.forEach(v => { %>
+                  <option value="<%= v %>" <%= v===(filters.fs_clase_activo||'')?'selected':'' %>>
+                    <%= v %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Función de Seguridad</label>
+              <select name="fs_funcion_seguridad">
+                <option value="">(Todas)</option>
+                <% combos.funcion_seguridad.forEach(v => { %>
+                  <option value="<%= v %>" <%= v===(filters.fs_funcion_seguridad||'')?'selected':'' %>>
+                    <%= v %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>IG1</label>
+              <select name="fs_ig1">
+                <option value="">(Todos)</option>
+                <option value="true"  <%= filters.fs_ig1==='true'?'selected':'' %>>✓</option>
+                <option value="false" <%= filters.fs_ig1==='false'?'selected':'' %>>✗</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>IG2</label>
+              <select name="fs_ig2">
+                <option value="">(Todos)</option>
+                <option value="true"  <%= filters.fs_ig2==='true'?'selected':'' %>>✓</option>
+                <option value="false" <%= filters.fs_ig2==='false'?'selected':'' %>>✗</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>IG3</label>
+              <select name="fs_ig3">
+                <option value="">(Todos)</option>
+                <option value="true"  <%= filters.fs_ig3==='true'?'selected':'' %>>✓</option>
+                <option value="false" <%= filters.fs_ig3==='false'?'selected':'' %>>✗</option>
+              </select>
+            </div>
+          </div>
+        <% } %>
+      </form>
+    </section>
+
+    <!-- TABLA -->
+    <section class="card">
+      <div class="table-container center-table" data-tabla="<%= tablaSeleccionada %>">
+        <table class="data">
+          <thead>
+            <tr>
+              <% columnas.forEach(col => { %>
+                <th class="<%= col.includes('descripcion') ? 'col-wide' : '' %> <%= ['id_salvaguarda','numero_salvaguarda','id_control','numero_control'].includes(col)?'centered':'' %>">
+                  <%= pretty[col] || col.replace(/_/g,' ').toUpperCase() %>
+                </th>
+              <% }) %>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (resultados.length === 0) { %>
+              <tr><td colspan="<%= columnas.length %>" class="empty">Sin resultados.</td></tr>
+            <% } else { %>
+              <% resultados.forEach(row => { %>
+                <tr>
+                  <% columnas.forEach(col => { %>
+                    <td class="<%= ['id_salvaguarda','numero_salvaguarda','id_control','numero_control'].includes(col)?'centered':'' %>">
+                      <% if (['ig1','ig2','ig3'].includes(col)) { %>
+                        <%= row[col] ? '✓' : '✗' %>
+                      <% } else { %>
+                        <%= row[col] %>
+                      <% } %>
+                    </td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © 2025 Miguel Angel Esparza Torres
+  </footer>
+</body>
+</html>
